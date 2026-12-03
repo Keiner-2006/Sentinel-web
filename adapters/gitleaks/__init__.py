@@ -1,0 +1,1 @@
+"""Gitleaks report adapter."""

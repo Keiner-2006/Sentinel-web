@@ -1,0 +1,1 @@
+"""Semgrep report adapter."""

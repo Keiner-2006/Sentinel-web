@@ -1,0 +1,41 @@
+name: Evidencia de seguridad del repositorio
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        herramienta: [semgrep, trivy, gitleaks]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Analizar la revisión y preparar evidencia
+        env:
+          TOOL: ${{ matrix.herramienta }}
+        run: |
+          set -eu
+          out="$(mktemp -d)"
+          mount=(--rm -v "$PWD:/src:ro" -v "$out:/out" -w /src)
+          case "$TOOL" in
+            semgrep)
+              docker run "${mount[@]}" --entrypoint semgrep semgrep/semgrep:1.188.0 scan --metrics=off --config examples/semgrep-rules.yml --json --output /out/raw.json . ;;
+            trivy)
+              docker run "${mount[@]}" aquasec/trivy:0.77.0 fs --scanners vuln --format json --output /out/raw.json . ;;
+            gitleaks)
+              docker run "${mount[@]}" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/src ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact=100 --exit-code 0 --report-format json --report-path /out/raw.json . ;;
+          esac
+          python3 scripts/preparar_evidencia.py "$TOOL" "$out/raw.json" "$RUNNER_TEMP/$TOOL.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.herramienta }}-${{ github.sha }}
+          path: ${{ runner.temp }}/${{ matrix.herramienta }}.json
+          if-no-files-found: error
+          retention-days: 7

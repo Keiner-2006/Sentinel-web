@@ -1,0 +1,178 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sentinel Web | Security Lab</title><style>
+:root{--ink:#182d45;--blue:#254f86;--paper:#f4f7fa;--muted:#52657a;--line:#ced8e1;--copper:#e5a77c;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}a{color:var(--blue)}button,input,select,textarea{font:inherit}a,button,input,select,textarea{outline-offset:4px}:focus-visible{outline:3px solid #a55516}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px clamp(18px,4vw,70px);background:white;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:720;letter-spacing:-1px}.brand svg{background:var(--blue);color:white;padding:6px;width:34px;height:37px;border-radius:8px}#mode{font-size:13px;color:var(--blue)}#mode:before{content:' ';display:inline-block;width:8px;height:8px;background:currentColor;border-radius:50%;margin-right:8px}
+.layout{max-width:1480px;margin:auto;display:grid;grid-template-columns:195px minmax(0,1fr);gap:clamp(24px,4vw,60px);padding:32px clamp(18px,4vw,70px) 64px}nav{position:sticky;top:24px;align-self:start;display:grid;gap:3px}nav a{display:flex;align-items:center;gap:12px;color:var(--muted);padding:10px 12px;text-decoration:none;border-radius:7px;font-size:15px}nav a:hover,nav a[aria-current]{background:#e2ebf5;color:var(--blue)}[hidden]{display:none!important}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:white;padding:clamp(24px,4vw,55px);border-radius:12px 32px 0 0}.hero h1{font:normal clamp(42px,5.1vw,78px)/1.01 Georgia,serif;letter-spacing:-.045em;max-width:12ch;margin:0 0 16px}.hero p{max-width:48ch;width:59%;margin:0;color:#dfebf5}.layers{position:absolute;z-index:-1;right:2%;top:50%;width:32%;height:85%;transform:translateY(-50%)}.stats{display:flex;background:#e4edf5;border-radius:0 0 12px 12px;padding:14px 2%;margin-bottom:26px}.stat{flex:1;display:flex;align-items:center;gap:10px;padding:0 2%;line-height:1.2}.stat+.stat{border-left:1px solid #bdcddc}.stat b{order:-1;font:30px Georgia,serif}.stat small{font-size:13px}
+.panel{background:white;padding:clamp(20px,3vw,40px);border:1px solid var(--line);border-radius:12px;margin:16px 0;scroll-margin-top:20px}h2{font:normal clamp(25px,3vw,35px)/1.16 Georgia,serif;letter-spacing:-.03em;margin:0 0 14px}h3{font-size:16px;margin:0}p{color:var(--muted);max-width:74ch;margin:0 0 14px}.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{display:block;font-size:14px;font-weight:650;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #a7b8c6;border-radius:6px;color:var(--ink);background:#fbfcfd}textarea{min-height:120px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 0}button{cursor:pointer;border:1px solid transparent;background:var(--blue);color:white;font-weight:600;border-radius:6px;padding:9px 15px}button.secondary{background:white;border-color:#a7b8c6;color:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}.note{border-left:3px solid var(--copper);padding:8px 14px;color:var(--muted);margin-top:20px;font-size:14px}.result,.checkrow{padding:15px 0;border-top:1px solid var(--line)}.result{overflow-wrap:anywhere}.result p{margin:5px 0}.pair div{padding:14px;background:var(--paper);border-radius:6px}.pair strong{display:block}.checkrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:12px}.tag,.pass{color:var(--blue)}.warn{color:#894513}.tag,footer{font-size:13px}.actions+div:not(:empty),.actions+p:not(:empty){margin-top:16px}footer{margin-top:24px;color:var(--muted)}.skip{position:absolute;left:-100vw}.skip:focus{left:12px;top:8px;background:white;z-index:2}
+@media(max-width:900px){.layout{display:block;padding-top:0}nav{position:static;display:flex;overflow-x:auto;margin:0 0 16px;padding:8px 0}nav a{white-space:nowrap}nav svg{flex:none}}
+@media(max-width:600px){.hero{padding:24px 18px}.hero h1{font-size:40px;max-width:9ch}.hero p{width:100%;font-size:14px}.layers{top:14px;right:4%;transform:none;width:28%;height:85px}.grid,.pair,.checkrow{grid-template-columns:1fr}.stat{align-items:flex-start;flex-direction:column;gap:3px}.stat small{font-size:12px}.stats{padding:12px}.brand{font-size:18px}.panel{padding:18px}.layout{padding-inline:12px}}
+#webForm{width:min(100%,560px);position:relative}#webForm label{color:white}.url-entry{display:flex;gap:8px}.url-entry input{min-width:0}.url-entry button{flex:none;background:var(--copper);color:var(--ink)}#webForm details{margin-top:12px;font-size:14px}#webForm summary{cursor:pointer}#urlStatus:not(:empty){width:100%;margin-top:10px;padding:10px 14px;background:white;color:var(--ink);border-radius:6px}.hero .layers{opacity:.55;pointer-events:none}@media(max-width:600px){.url-entry{flex-wrap:wrap}.url-entry button{width:100%}}
+</style></head><body><a class="skip" href="#inicio">Saltar a la evaluación</a><header><b class="brand"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 11l3 3 5-6"/></svg>Sentinel Web</b><span id="mode">Modo sin conexión</span></header><div class="layout"><nav aria-label="Secciones de evaluación"><a href="#alcance"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h7l2 2h9v11H3z"/></svg>Evaluar web</a><a href="#cabeceras"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg>Cabeceras HTTP</a><a href="#laboratorio"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6m-5 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/></svg>Pruebas locales</a><a href="#zap-panel"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m14 2-9 12h6l-1 8 9-13h-7z"/></svg>Alertas ZAP</a><a href="#controles"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h4v4H4zm8 2h8M4 15h4v4H4zm8 2h8"/></svg>Lista de controles</a><a href="#informe"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zm8 0v5h5M9 12h7m-7 4h7"/></svg>Informe</a><a href="#guardadas" hidden><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v4H3zm2 4v11h14V9m-10 4h6"/></svg>Guardadas</a></nav><main id="inicio"><div class="hero" id="alcance"><h1>Evaluar una web</h1>
+<form id="webForm" novalidate>
+<noscript>Activa JavaScript para evaluar una página.</noscript>
+<label for="target">URL de la página</label>
+<div class="url-entry"><input id="target" type="url" required placeholder="https://ejemplo.com/login" maxlength="2048" autocomplete="url"><button id="readUrl" type="submit">Evaluar web</button></div>
+<p id="urlStatus" role="status"></p>
+<details><summary>Añadir referencia opcional</summary><label for="scope">Referencia de la evaluación</label><input id="scope" maxlength="300" placeholder="Laboratorio o ticket"></details>
+</form><svg class="layers" aria-hidden="true" viewBox="0 0 260 200" fill="none"><path d="m22 135 108 -53 108 53 -108 55z" fill="#254f86" stroke="#95b9d7" stroke-width="1.5"/><path d="m22 113 108 -53 108 53 -108 55z" fill="#345d80" stroke="#adc9dc" stroke-width="1.5"/><path d="m22 91 108 -53 108 53 -108 55z" fill="#547b98" stroke="#cadfe9" stroke-width="1.5"/><path d="m22 69 108 -53 108 53 -108 55z" fill="#dfaa86" stroke="#ffcfaa" stroke-width="1.5"/><path d="m70 68 59-29 60 29-59 30z m22 0 37-18 37 18-37 19z" stroke="#785d52"/></svg></div><div class="stats"><div class="stat"><small>Observaciones de cabeceras</small><b id="statHeaders">0</b></div><div class="stat"><small>Alertas importadas</small><b id="statZap">0</b></div><div class="stat"><small>Pruebas locales</small><b id="statLab">0</b></div></div>
+<section class="panel" id="resumen"><h2>¿Qué encontramos?</h2><ul id="plainResults" aria-live="polite"><li>La evaluación aún no contiene evidencias. Consulta las cabeceras o importa un informe.</li></ul></section>
+
+<section class="panel" id="cabeceras"><h2>Revisión de cabeceras</h2><p>Pega cabeceras de respuesta previamente obtenidas. La revisión es estática; una cabecera ausente no demuestra necesariamente una vulnerabilidad.</p><label for="headers">Cabeceras HTTP (texto)</label><textarea id="headers" placeholder="Content-Type: text/html\nStrict-Transport-Security: max-age=31536000\nX-Content-Type-Options: nosniff"></textarea><div class="actions"><button id="analyze">Analizar evidencia</button><button class="secondary" id="example">Cargar ejemplo ficticio</button></div><div id="headerResults" aria-live="polite"></div></section>
+<section class="panel" id="laboratorio"><h2>Laboratorio de controles</h2><p>El ejercicio SQL compara dos formas de buscar un apellido con apóstrofo. Para revisar el código de tu aplicación, importa su informe de Semgrep.</p><p>Ejecuta pruebas fijas sobre datos ficticios y una base SQLite efímera. No se permite seleccionar objetivos, enviar cargas externas ni modificar datos reales.</p><div class="actions"><button id="runLab">Ejecutar 4 pruebas locales</button></div><div id="labResults" aria-live="polite"><p>Disponible al iniciar el servidor local incluido.</p></div></section>
+<section class="panel" id="zap-panel"><h2>Importar informe ZAP (JSON)</h2><p>Consolida alertas de un informe ZAP generado en un entorno autorizado. En el modo local, el JSON se procesa en Sentinel en tu equipo y no se envía a servicios externos. Se omiten URLs, evidencia, parámetros y contenido potencialmente sensible del informe original.</p><label for="zap">Archivo JSON de ZAP</label><input type="file" id="zap" accept=".json,application/json"><div class="actions"><button id="sampleZap" class="secondary">Ver ejemplo ficticio</button></div><div id="zapResults" aria-live="polite"></div></section>
+<section class="panel" id="controles"><h2>Lista de controles</h2><p>Marca cada control según evidencia verificable. El estado inicial es pendiente; no se presume cumplimiento.</p><div id="checklist"></div><label for="notes">Observaciones (sin datos sensibles)</label><textarea id="notes" placeholder="Referencias de evidencia, restricciones, próximos pasos…"></textarea></section>
+<section class="panel" id="informe"><h2>Documentar resultados</h2><p>Exporta el alcance, observaciones, pruebas locales, alertas importadas y controles manuales en un informe descargable. No incluye cabeceras originales ni datos crudos de ZAP.</p><div class="actions"><button id="export">Descargar informe HTML</button><button id="json" class="secondary">Exportar JSON</button><button id="reset" class="secondary">Limpiar resultados</button></div><p id="notice" role="status"></p></section>
+<footer>Referencias: <a href="https://top10.owasp.org/2025/es/" target="_blank" rel="noopener noreferrer">Top 10:2025</a> · <a href="https://owasp.org/projects/web-security-testing-guide/" target="_blank" rel="noopener noreferrer">WSTG</a> · <a href="https://owasp.org/projects/asvs/" target="_blank" rel="noopener noreferrer">ASVS</a> · <a href="https://www.zaproxy.org/" target="_blank" rel="noopener noreferrer">ZAP</a> · <a href="https://owasp.org/projects/juice-shop/" target="_blank" rel="noopener noreferrer">Juice Shop</a>. Prototipo educativo, no certifica la seguridad de una aplicación.</footer></main></div>
+<script src="adapters.js"></script>
+<script src="persistence.js"></script>
+<script>
+'use strict';const $=id=>document.getElementById(id);const state={headers:[],lab:[],zap:[],toolImports:[],reviewLinks:[],zapReport:null,headerSource:'',zapSource:''};const local=['http://127.0.0.1:8765','http://localhost:8765'].includes(location.origin);$('mode').textContent=local?'Laboratorio local':'Modo sin conexión';$('runLab').disabled=!local;
+const controls=[['A01:2025','Autorización por cliente y recurso'],['A02:2025','Configuración segura y cabeceras'],['A03:2025','Dependencias y cadena de suministro'],['A04:2025','Cifrado en tránsito y almacenamiento'],['A05:2025','Entradas, consultas parametrizadas y salida segura'],['A06:2025','Diseño seguro y análisis de amenazas'],['A07:2025','Autenticación, sesiones y límites de intentos'],['A08:2025','Integridad de software y datos'],['A09:2025','Registros y alertas de seguridad'],['A10:2025','Manejo de condiciones excepcionales'],['GPS / SLA','Vigencia de ubicación y recuperación ante desconexión']];
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}controls.forEach(([ref,name],i)=>{let row=node('div',undefined,'checkrow');let label=node('div');label.append(node('small',ref),node('h3',name));let s=node('select');s.id='check'+i;s.setAttribute('aria-label',name);['Pendiente','Cumple','No cumple','No aplica'].forEach(v=>{const o=node('option',v);o.value=v;s.append(o)});row.append(label,s);$('checklist').append(row)});
+function explainResults(data) {
+    const lines = [];
+    if (data.headers.length && !data.headerSource.startsWith('Ejemplo ficticio')) {
+        const missing = data.headers.filter(item => item.status === 'No observada');
+        for (const item of data.headers.filter(item => item.status === 'Revisar')) lines.push(item.name + ': ' + item.detail);
+        const unknown = data.headers.filter(item => item.status === 'Sin verificar');
+        lines.push('Cabeceras HTTP. ' + data.headerSource + '. ' +
+            (missing.length ? 'En la evidencia faltan estas protecciones por revisar: ' + missing.map(item => item.name).join(', ') + '.' :
+            'Esta revisión comprueba qué protecciones son visibles.') +
+            (unknown.length ? ' El navegador dejó ' + unknown.length + ' sin verificar.' : ''));
+    }
+    if (data.zapSource && !data.zapSource.startsWith('Ejemplo ficticio')) {
+        const alerts = data.zap.filter(item => item.confidence !== 'Falso positivo');
+        if (!alerts.length) lines.push('ZAP. El informe no contiene alertas pendientes de revisión.');
+        const groups = new Map();
+        for (const alert of alerts) {
+            const explanation = String(alert.cwe) === '89'
+                ? 'Posible inyección SQL. Una entrada podría cambiar lo que se consulta en la base de datos.'
+                : String(alert.cwe) === '79'
+                ? 'Posible XSS. La página podría ejecutar contenido introducido por otra persona.'
+                : alert.name;
+            groups.set(explanation, (groups.get(explanation) || 0) + 1);
+        }
+        for (const [message, count] of groups) lines.push('ZAP informa: ' + message + ' (' + count + ').');
+        if (data.zapReport?.truncated) lines.push('El informe ZAP supera el límite. El resumen cubre las alertas importadas.');
+    }
+    for (const run of data.toolImports || []) {
+        const findings = run.findings || [];
+        const source = run.tool + (run.revision ? ' (' + run.revision.slice(0, 12) + ')' : '');
+        if (!findings.length) lines.push(source + ': el informe importado contiene cero alertas.');
+        else if (run.tool === 'semgrep') {
+            const sql = findings.filter(item => item.rule?.endsWith('sentinel.python.sql-string-concatenation')).length;
+            if (sql) lines.push(source + ': en ' + sql + ' coincidencia(s), el código construye una consulta SQL uniendo texto. Revisa si ese texto viene de un usuario y usa parámetros.');
+            if (findings.length > sql) lines.push(source + ': otros ' + (findings.length - sql) + ' avisos en el código requieren revisión.');
+        } else if (run.tool === 'trivy') {
+            lines.push(source + ': hay ' + findings.length + ' avisos sobre versiones de dependencias con fallos conocidos. Consulta el paquete y la versión corregida en el detalle.');
+        } else if (run.tool === 'gitleaks') {
+            lines.push(source + ': hay ' + findings.length + ' coincidencias con posibles credenciales en el repositorio. Verifica si son reales y rota las que sigan activas.');
+        }
+        if (['partial', 'truncated'].includes(run.status)) lines.push(source + ': la cobertura del informe es parcial.');
+    }
+    if (!lines.length) lines.push('La evaluación aún no contiene evidencias del sistema. Consulta las cabeceras o importa un informe.');
+    if (data.lab.length || [data.zapSource, data.headerSource].some(source => source.startsWith('Ejemplo ficticio'))) {
+        lines.push('Los ejemplos y las pruebas locales sirven para practicar. Se excluyen de los hallazgos del sistema.');
+    }
+    return lines;
+}
+
+function stats(){ $('plainResults').replaceChildren(...explainResults(state).map(line => node('li', line))); $('statHeaders').textContent=state.headers.length;$('statZap').textContent=state.zap.length+(state.toolImports||[]).reduce((count,run)=>count+(run.finding_count||0),0);$('statLab').textContent=state.lab.length; }
+const rules=[['strict-transport-security','HSTS','A04:2025','Evaluar HTTPS y política HSTS en la respuesta HTTPS.'],['content-security-policy','Content Security Policy','A02:2025','Evaluar una política efectiva y compatible con la aplicación.'],['x-content-type-options','X-Content-Type-Options','A02:2025','Comprobar uso de nosniff.'],['referrer-policy','Referrer-Policy','A02:2025','Evaluar la política de referencia según el contexto.'],['permissions-policy','Permissions-Policy','A02:2025','Evaluar restricciones de permisos del navegador.']];
+function renderHeaders(){const out=$('headerResults');out.replaceChildren();if(!state.headers.length)return;out.append(node('p','Fuente: '+state.headerSource,'muted'));for(const r of state.headers){let d=node('div',undefined,'result');d.append(node('div',r.ref,'tag'),node('h3',r.name),node('p',r.status,r.status==='Presente'?'pass':'warn'),node('p',r.detail));out.append(d)}stats()}
+$('webForm').onsubmit = async (event) => {
+    event.preventDefault();
+    if ($('readUrl').disabled) return;
+    const button = $('readUrl');
+    const status = $('urlStatus');
+    const target = $('target').value.trim();
+    let url;
+    try {
+        if (!target || /\s/.test(target)) throw Error();
+        url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(target) ? target : 'https://' + target);
+        if (!url.hostname.includes('.') || url.protocol !== 'https:' || url.username || url.password) throw Error();
+    } catch {
+        status.textContent = 'Introduce una URL HTTPS completa sin credenciales.';
+        return;
+    }
+    button.disabled = true;
+    button.textContent = 'Evaluando…';
+    status.textContent = 'Conectando con ' + url.hostname + '…';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+        state.headers = [];
+        state.headerSource = '';
+        renderHeaders();
+        stats();
+        let observations;
+        let method;
+        if (local) {
+            const response = await fetch('/web/observe', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({url: url.href}), signal: controller.signal
+            });
+            if (response.status === 404 || response.status === 501) throw Error('El servidor abierto carece de la ruta de evaluación. Reinicia server.py desde la carpeta actual del proyecto.');
+            if (!response.headers.get('Content-Type')?.includes('application/json')) throw Error('El servidor devolvió una página en lugar del resultado. Abre Sentinel con server.py.');
+            const result = await response.json();
+            if (!response.ok) throw Error(result.error);
+            observations = result.headers;
+            method = 'GET, HTTP ' + result.status;
+        } else {
+            const response = await fetch(url, {
+                method: 'HEAD', mode: 'cors', credentials: 'omit', redirect: 'error',
+                referrerPolicy: 'no-referrer', cache: 'no-store', signal: controller.signal
+            });
+            if (!response.ok) throw Error('HTTP ' + response.status);
+            observations = rules.map(([key, name, ref, detail]) => ({
+                name, ref, detail, status: response.headers.has(key) ? 'Presente' : 'Sin verificar'
+            }));
+            method = 'HEAD, HTTP ' + response.status;
+        }
+        if ($('target').value.trim() !== target) {
+            status.textContent = 'La URL cambió. Consulta la nueva dirección.';
+            return;
+        }
+        state.headers = observations;
+        state.headerSource = 'HTTPS (' + method + ') de ' + url.origin + url.pathname + ' (' + new Date().toISOString() + ')';
+        $('headers').value = '';
+        renderHeaders();
+        const review = observations.filter(item => ['No observada', 'Revisar'].includes(item.status));
+        const unknown = observations.filter(item => item.status === 'Sin verificar');
+        status.textContent = url.hostname + ' respondió. Protecciones revisadas: ' + observations.length +
+            '. Por revisar: ' + review.length + '. Sin verificar: ' + unknown.length + '.';
+        const link = node('a', 'Ver resultados');
+        link.href = '#resumen';
+        status.append(' ', link);
+    } catch (error) {
+        status.textContent = 'Evaluación inconclusa. ' + (controller.signal.aborted ? 'La consulta superó los 12 segundos.' : local ? error.message :
+            'Inicia python3 server.py y abre http://127.0.0.1:8765 para evaluar sin depender de CORS.');
+    } finally {
+        clearTimeout(timer);
+        button.textContent = 'Evaluar web';
+        button.disabled = false;
+    }
+};
+
+function analyzeHeaders(){let raw=$('headers').value.trim();if(!raw){$('headerResults').replaceChildren(node('p','Introduce una evidencia HTTP.'));state.headers=[];stats();return}let h=new Map();raw.split(/\r?\n/).forEach(line=>{let m=line.match(/^([A-Za-z0-9-]+):\s*(.*)$/);if(m)h.set(m[1].toLowerCase(),m[2].trim())});if(!h.size){state.headers=[];$('headerResults').replaceChildren(node('p','No se encontraron cabeceras con formato nombre: valor.'));stats();return}state.headers=rules.map(([key,name,ref,detail])=>({name,ref,status:h.has(key)?'Presente':'No observada',detail:(h.has(key)?'Presencia no implica configuración correcta. ':'')+detail}));const csp=h.get('content-security-policy')||'';state.headers.push({name:'Protección contra enmarcado',ref:'A02:2025',status:h.has('x-frame-options')||/\bframe-ancestors\b/i.test(csp)?'Presente':'No observada',detail:'Revisar frame-ancestors o X-Frame-Options según la aplicación.'});renderHeaders()}
+$('example').onclick=()=>{$('headers').value='HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nX-Content-Type-Options: nosniff\nReferrer-Policy: strict-origin-when-cross-origin';state.headerSource='Ejemplo ficticio';analyzeHeaders()};$('analyze').onclick=()=>{state.headerSource='Evidencia aportada por usuario (no verificada)';analyzeHeaders()};
+$('runLab').onclick=async()=>{if(!local)return;$('runLab').disabled=true;try{const r=await fetch('/lab/run',{method:'POST'});if(!r.ok)throw Error('HTTP '+r.status);state.lab=(await r.json()).results;const out=$('labResults');out.replaceChildren();for(const v of state.lab){let d=node('div',undefined,'result');d.append(node('div',v.ref,'tag'),node('h3',v.name));const pair=node('div',undefined,'pair');for(const [label,value,cls] of [['Implementación débil',v.weak,'warn'],['Implementación corregida',v.strong,'pass']]){let box=node('div');box.append(node('strong',label,cls),node('span',value));pair.append(box)}d.append(pair,node('p',v.explanation));out.append(d)}stats()}catch(e){$('labResults').replaceChildren(node('p','No se pudo ejecutar: '+e.message))}finally{$('runLab').disabled=false}};
+function importZap(data,source){let sites=Array.isArray(data.site)?data.site:[data.site].filter(Boolean);if(!sites.length||!sites.every(s=>Array.isArray(s.alerts)))throw Error('Formato no reconocido. Se espera site[].alerts de ZAP JSON.');let results=[],total=0,executionId=globalThis.crypto?.randomUUID?.()||'offline-'+Date.now()+'-'+Math.random().toString(16).slice(2);for(const site of sites){for(const a of site.alerts){if(!a||typeof a!=='object')continue;total++;if(results.length>=500)continue;let risk=['Informativa','Baja','Media','Alta'][Number(a.riskcode)]||'Sin clasificar';let conf=['Falso positivo','Baja','Media','Alta','Confirmada'][Number(a.confidence)]||'Sin clasificar';results.push({tool:'zap',observation_id:`${executionId}:${total}`,name:String(a.name||a.alert||'Alerta sin nombre').slice(0,180),risk,confidence:conf,cwe:/^\d+$/.test(String(a.cweid))?String(a.cweid):'No indicado',plugin:/^\d+$/.test(String(a.pluginid))?String(a.pluginid):'No indicado'})}}state.zap=results;state.zapSource=source;state.zapReport={tool:'zap',tool_version:null,source_sites:sites.length,source_count:total,finding_count:results.length,status:total>500?'truncated':results.length?'complete':'empty',truncated:total>500};let out=$('zapResults');out.replaceChildren(node('p',source+' · '+results.length+' de '+total+' alertas · '+state.zapReport.status+' · pendientes de validación'));for(let a of results){let d=node('div',undefined,'result');d.append(node('div','ZAP · '+a.risk,'tag'),node('h3',a.name),node('p','Confianza indicada por ZAP: '+a.confidence+' · CWE: '+a.cwe+' · Regla: '+a.plugin));out.append(d)}stats()}
+$('zap').onchange=async()=>{try{let f=$('zap').files[0];if(!f)return;if(f.size>10*1024*1024)throw Error('Tamaño máximo: 10 MB');importZap(JSON.parse(await f.text()),'Informe importado (no verificado)')}catch(e){state.zap=[];state.zapSource='';$('zapResults').replaceChildren(node('p','No se pudo importar: '+e.message));stats()}};$('sampleZap').onclick=()=>importZap({site:[{alerts:[{name:'Content Security Policy Header Not Set',riskcode:'2',confidence:'2',cweid:'693',pluginid:'10038'},{name:'X-Content-Type-Options Header Missing',riskcode:'1',confidence:'2',cweid:'693',pluginid:'10021'}]}]},'Ejemplo ficticio — no corresponde a ningún sitio');
+function snapshot(){return {project:'Sentinel Web v0.1',summary:explainResults(state),date:state.evaluationDate||new Date().toISOString(),target:$('target').value,scope:$('scope').value,headerSource:state.headerSource,headers:state.headers,zapSource:state.zapSource,zap:state.zap,zapReport:state.zapReport,toolImports:state.toolImports||[],reviewLinks:state.reviewLinks||[],lab:state.lab,controls:controls.map(([ref,name],i)=>({ref,name,status:$('check'+i).value})),notes:$('notes').value,limitation:'La consulta web revisa la respuesta de la página indicada. Las pruebas de laboratorio usan datos ficticios. Las alertas requieren validación.'}}
+function download(name,content,type){let url=URL.createObjectURL(new Blob([content],{type}));let a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('notice').textContent='Informe generado en tu navegador.'}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function table(rows,keys){if(!rows.length)return '<p>Sin resultados.</p>';return '<table><thead><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+keys.map(k=>'<td>'+esc(r[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+$('export').onclick=()=>{let s=snapshot();const findings=(s.toolImports||[]).flatMap(run=>run.findings||[]);const toolRuns=(s.toolImports||[]).map(({tool,execution_id,tool_version,revision,status,imported_at,source_count,finding_count,diagnostics})=>({tool,execution_id,tool_version,revision,status,imported_at,source_count,finding_count,diagnostics:(diagnostics||[]).join('; ')}));const links=(s.reviewLinks||[]).map(link=>({id:link.id,observations:link.observation_ids.join(', ')}));download('sentinel-informe.html',`<!doctype html><html lang="es"><meta charset="utf-8"><title>Sentinel | Informe</title><style>body{font:15px/1.5 system-ui;color:#182332;max-width:1000px;margin:40px auto;padding:20px}h1,h2{color:#112b40}table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 25px}td,th{border:1px solid #ccc;text-align:left;padding:9px;overflow-wrap:anywhere}th{background:#edf2f5}p{white-space:pre-wrap}@media print{body{margin:0}tr{break-inside:avoid}}</style><h1>Sentinel Web · Informe</h1><p>Fecha: ${esc(s.date)}\nSistema: ${esc(s.target||'Sin especificar')}\nAlcance: ${esc(s.scope||'Sin especificar')}\n${esc(s.limitation)}</p><h2>¿Qué encontramos?</h2><ul>${s.summary.map(line=>'<li>'+esc(line)+'</li>').join('')}</ul><h2>Observaciones HTTP</h2><p>${esc(s.headerSource)}</p>${table(s.headers,['ref','name','status','detail'])}<h2>Pruebas de laboratorio</h2>${table(s.lab,['ref','name','weak','strong','explanation'])}<h2>Alertas ZAP</h2><p>${esc(s.zapSource)} · ${esc(s.zapReport?.tool_version||'versión desconocida')} · ${esc(s.zapReport?.status||'')}</p>${table(s.zap,['name','risk','confidence','cwe','plugin'])}<h2>Procedencia de informes</h2>${table(toolRuns,['tool','execution_id','tool_version','revision','status','imported_at','source_count','finding_count','diagnostics'])}<h2>Hallazgos de Semgrep, Trivy y Gitleaks</h2>${table(findings,['tool','observation_id','rule','title','severity','path','line','commit','package','installed_version','fixed_version'])}<h2>Vinculaciones revisadas</h2>${table(links,['id','observations'])}<h2>Controles manuales</h2>${table(s.controls,['ref','name','status'])}<h2>Notas</h2><p>${esc(s.notes)}</p></html>`,'text/html;charset=utf-8')};$('json').onclick=()=>download('sentinel-informe.json',JSON.stringify(snapshot(),null,2),'application/json');$('reset').onclick=()=>{if(!confirm('¿Limpiar todas las evidencias y controles de esta sesión?'))return;state.headers=[];state.lab=[];state.zap=[];state.toolImports=[];state.reviewLinks=[];state.zapReport=null;state.headerSource='';state.zapSource='';['target','scope','headers','notes','zap'].forEach(id=>$(id).value='');['headerResults','labResults','zapResults'].forEach(id=>$(id).replaceChildren());controls.forEach((_,i)=>$('check'+i).value='Pendiente');stats();$('notice').textContent='Sesión limpiada.'};
+
+function markSection() {
+    const panels = [...document.querySelectorAll('section.panel[id]')];
+    const current = panels.filter(panel => panel.getBoundingClientRect().top <= 100).pop() || panels[0];
+    document.querySelectorAll('nav a').forEach(link => {
+        if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+    });
+}
+window.addEventListener('scroll', markSection, {passive:true});
+markSection();
+</script></body></html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Evaluar una web | Sentinel Web</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #182d45; background: #f4f7fa }
+    * { box-sizing: border-box }
+    body { margin: 0 }
+    header { background: white; border-bottom: 1px solid #ced8e1 }
+    header b, main { display: block; max-width: 850px; margin: auto; padding: 16px 20px }
+    header b { font-size: 21px }
+    main { padding-block: 32px }
+    form, section { padding: clamp(20px, 5vw, 40px); border-radius: 14px }
+    form { background: #182d45; color: white }
+    h1, h2 { font-family: Georgia, serif; font-weight: 400; line-height: 1.1; margin: 0 0 15px }
+    h1 { font-size: clamp(36px, 6vw, 56px) }
+    h2 { font-size: 30px }
+    form p { margin: 0 0 20px }
+    label { display: block; margin-bottom: 6px; font-weight: 600 }
+    .entry { display: flex; gap: 8px; flex-wrap: wrap }
+    input, button { font: inherit; padding: 11px 15px; border: 0; border-radius: 6px }
+    input { flex: 1 1 240px; min-width: 0 }
+    button { background: #e5a77c; color: #182d45; font-weight: 700; cursor: pointer }
+    button:disabled { cursor: wait }
+    :focus-visible { outline: 3px solid #71b9ff; outline-offset: 3px }
+    #status:not(:empty) { margin: 14px 0 0 }
+    #status:empty { margin: 0 }
+    section { margin-top: 18px; background: white; border: 1px solid #ced8e1 }
+    #source { overflow-wrap: anywhere; color: #52657a; font-size: 14px }
+    ul { list-style: none; padding: 0; margin-bottom: 0 }
+    li { padding: 14px 0; border-top: 1px solid #ced8e1 }
+    li p { margin: 4px 0 0 }
+    .row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 16px }
+    .badge { font-size: 14px; color: #254f86 }
+    .review { color: #85430f }
+  </style>
+</head>
+<body>
+  <header><b>Sentinel Web</b></header>
+  <main>
+    <form id="form" novalidate>
+      <h1>Evaluar una web</h1>
+      <p>Comprueba cinco protecciones de la respuesta HTTPS de una página.</p>
+      <label for="target">URL de la página</label>
+      <div class="entry">
+        <input id="target" type="url" autocomplete="url" maxlength="2048" placeholder="https://ejemplo.com/login" required>
+        <button id="submit">Evaluar web</button>
+      </div>
+      <p id="status" role="status"></p>
+      <noscript>Activa JavaScript para evaluar una página.</noscript>
+    </form>
+    <section id="results" aria-labelledby="heading" hidden>
+      <h2 id="heading">¿Qué encontramos?</h2>
+      <p id="summary"></p>
+      <p id="source"></p>
+      <ul id="details"></ul>
+    </section>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const portable = location.protocol === 'file:';
+    const checks = [
+      ['Strict-Transport-Security', 'HSTS', 'Permite recordar que la página debe abrirse mediante HTTPS.'],
+      ['Content-Security-Policy', 'Content Security Policy', 'Permite limitar los scripts que puede cargar la página.'],
+      ['X-Content-Type-Options', 'Tipo de contenido', 'La opción nosniff evita que el navegador adivine el tipo de archivo.'],
+      ['Referrer-Policy', 'Política de referencia', 'Permite limitar la dirección que se comparte al seguir enlaces.'],
+      ['Permissions-Policy', 'Permisos del navegador', 'Permite restringir el acceso a funciones como la cámara.']
+    ];
+
+    async function observe(url, signal) {
+      if (portable) {
+        const response = await fetch(url, {method: 'HEAD', credentials: 'omit', redirect: 'error',
+          referrerPolicy: 'no-referrer', cache: 'no-store', signal});
+        if (!response.ok) throw Error('La página respondió HTTP ' + response.status + '.');
+        const headers = checks.map(([key, name, detail]) => ({
+          name, detail, status: response.headers.has(key) ? 'Presente' : 'Sin verificar'
+        }));
+        return {status: response.status, headers};
+      }
+      const response = await fetch('/web/observe', {method: 'POST', signal,
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: url.href})});
+      if (!response.headers.get('Content-Type')?.includes('application/json')) {
+        throw Error('Abre Sentinel desde el servidor Python indicado en el README.');
+      }
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || 'El servidor no pudo completar la evaluación.');
+      return data;
+    }
+
+    function showResults(url, data) {
+      const observations = data.headers;
+      const pending = observations.filter(item => ['No observada', 'Revisar'].includes(item.status)).length;
+      const unknown = observations.filter(item => item.status === 'Sin verificar').length;
+      byId('summary').textContent = 'Protecciones examinadas: ' + observations.length +
+        '. Por revisar: ' + pending + '. Sin verificar: ' + unknown + '.';
+      byId('source').textContent = url.origin + url.pathname + ' · ' + (portable ? 'HEAD' : 'GET') +
+        ' · HTTP ' + data.status + ' · ' + new Date().toLocaleString('es');
+      byId('details').replaceChildren();
+      for (const item of observations) {
+        const row = document.createElement('li');
+        const title = document.createElement('div');
+        title.className = 'row';
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        const badge = document.createElement('span');
+        badge.className = item.status === 'Presente' ? 'badge' : 'badge review';
+        badge.textContent = item.status;
+        const detail = document.createElement('p');
+        detail.textContent = item.detail;
+        title.append(name, badge);
+        row.append(title, detail);
+        byId('details').append(row);
+      }
+      byId('results').hidden = false;
+    }
+
+    byId('form').onsubmit = async event => {
+      event.preventDefault();
+      const button = byId('submit');
+      if (button.disabled) return;
+      const input = byId('target');
+      const status = byId('status');
+      byId('results').hidden = true;
+      const value = input.value.trim();
+      let url;
+      try {
+        if (!value || /\s/.test(value)) throw Error();
+        url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(value) ? value : 'https://' + value);
+        if (url.protocol !== 'https:' || url.username || url.password) throw Error();
+      } catch {
+        status.textContent = 'Introduce una URL HTTPS sin credenciales.';
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      input.readOnly = true;
+      button.textContent = 'Evaluando…';
+      status.textContent = 'Conectando con ' + url.hostname + '…';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        showResults(url, await observe(url, controller.signal));
+        status.textContent = 'Evaluación terminada.';
+      } catch (error) {
+        status.textContent = 'Evaluación inconclusa. ' + (controller.signal.aborted ?
+          'La consulta superó los 12 segundos.' : error.message) +
+          (portable ? ' Para consultar desde el servidor local, ejecuta python3 server.py.' : '');
+      } finally {
+        clearTimeout(timer);
+        button.disabled = false;
+        input.readOnly = false;
+        button.textContent = 'Evaluar web';
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+rules:
+  - id: sentinel.python.sql-string-concatenation
+    languages:
+      - python
+    message: Revisa la concatenación de SQL y usa parámetros enlazados.
+    severity: WARNING
+    metadata:
+      confidence: HIGH
+      category: security
+    pattern-either:
+      - pattern: $DB.execute($QUERY + $VALUE)
+      - pattern: $DB.execute($VALUE + $QUERY)

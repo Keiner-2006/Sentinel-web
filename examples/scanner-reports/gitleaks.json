@@ -1,0 +1,9 @@
+[
+  {
+    "RuleID": "generic-api-key",
+    "File": "src/example.py",
+    "Commit": "0123456789abcdef0123456789abcdef01234567",
+    "StartLine": 7,
+    "EndLine": 7
+  }
+]
