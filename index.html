@@ -43,6 +43,7 @@
     <form id="form" novalidate>
       <h1>Evaluar una web</h1>
       <p>Comprueba cinco protecciones de la respuesta HTTPS de una página.</p>
+      <p id="demo-note" hidden>Demostración en línea: revisión pasiva de direcciones HTTPS autorizadas. No realiza ataques ni pruebas de explotación.</p>
       <label for="target">URL de la página</label>
       <div class="entry">
         <input id="target" type="url" autocomplete="url" maxlength="2048" placeholder="https://ejemplo.com/login" required>
@@ -61,6 +62,7 @@
   <script>
     const byId = id => document.getElementById(id);
     const portable = location.protocol === 'file:';
+    if (location.protocol === 'https:') byId('demo-note').hidden = false;
     const checks = [
       ['Strict-Transport-Security', 'HSTS', 'Permite recordar que la página debe abrirse mediante HTTPS.'],
       ['Content-Security-Policy', 'Content Security Policy', 'Permite limitar los scripts que puede cargar la página.'],
@@ -82,7 +84,7 @@
       const response = await fetch('/web/observe', {method: 'POST', signal,
         headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: url.href})});
       if (!response.headers.get('Content-Type')?.includes('application/json')) {
-        throw Error('Abre Sentinel desde el servidor Python indicado en el README.');
+        throw Error('El servicio de evaluación no está disponible en este momento.');
       }
       const data = await response.json();
       if (!response.ok) throw Error(data.error || 'El servidor no pudo completar la evaluación.');
